@@ -154,11 +154,19 @@ def signup(signup_data: UserCreate, db: Session = Depends(get_db)):
     hashed_password = get_password_hash(signup_data.password)
     new_user = User(username=signup_data.username, email=signup_data.email,
                     hashed_password=hashed_password)
+    existing_user = db.query(User).filter(User.username == signup_data.username).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="이미 동일 사용자 이름이 가입되어 있습니다.")
+
     db.add(new_user)
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    db.commit()  # TODO: STEP 2 try/except 로 감싸고 실패 시 rollback + 500
-    db.refresh(new_user)
-    return {"message": "Account created successfully", "user_id": new_user.id}
+    try:
+        db.commit()  
+        db.refresh(new_user)
+    except Exception:
+        db.rollback()
+        raise HTTPException(status_code=500, detail="회원가입이 실패했습니다. 기입한 내용을 확인해보세요")
+    return {"message": "회원가입을 성공했습니다"}
 
 
 @app.post("/login")
@@ -169,7 +177,8 @@ def login(request: Request, signin_data: UserLogin, db: Session = Depends(get_db
         return {"message": "Logged in successfully"}
     # [STEP 3] 실패 메시지를 사용자 친화적으로: detail="로그인을 실패했습니다."
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise HTTPException(status_code=401, detail="Invalid credentials")  # TODO: 메시지 변경
+    else:
+        raise HTTPException(status_code=401, detail="로그인을 실패했습니다.")  # TODO: 메시지 변경
 
 
 @app.post("/logout")
@@ -204,7 +213,13 @@ def create_memo(memo: MemoCreate, user: User = Depends(get_current_user),
 @app.get("/memos/")
 def list_memos(request: Request, db: Session = Depends(get_db)):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    user = None  # TODO: 세션으로 사용자 찾기, 없으면 RedirectResponse
+      # TODO: 세션으로 사용자 찾기, 없으면 RedirectResponse
+    username = request.session.get("username")
+    user = None
+    if username:
+        user = db.query(User).filter(User.username == username).first()
+    if user is None:
+        return RedirectResponse(url="/", status_code=303)
     memos = db.query(Memo).filter(Memo.user_id == user.id).all()
     return templates.TemplateResponse(request, "memos.html", {
         "memos": memos,

@@ -110,9 +110,16 @@
                 body: JSON.stringify(data)
             })
             // ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-            .then(response => response.json())
-            .then(data => alert(data.message))   // TODO: 상태 코드 확인 + 성공 시 /memos/ 이동
-            .catch(error => alert('로그인 에러: ' + error));
+            .then(response => response.json().then(body => ({ status: response.status, body: body })))
+            .then(result => {
+                if (result.status === 200) {
+                    alert(result.body.message);
+                    window.location.href = '/memos/';
+                } else {
+                    throw new Error(result.body.detail || '로그인을 실패했습니다.');
+                }
+            })
+            .catch(error => alert(error.message));
         }
 
         // -----------------------------------------------------------
@@ -133,9 +140,16 @@
                 body: JSON.stringify(data)
             })
             // ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-            .then(response => response.json())
-            .then(data => alert(data.message))   // TODO: 상태 코드 확인
-            .catch(error => alert('회원가입 에러: ' + error));
+            .then(response => response.json().then(body => ({ status: response.status, body: body })))
+            .then(result => {
+                if (result.status === 200) {
+                    alert(result.body.message);
+                    window.location.href = '/';
+                } else {
+                    throw new Error(result.body.detail || '회원가입을 실패했습니다.');
+                }
+            })
+            .catch(error => alert(error.message));
         }
     </script>
 </head>
