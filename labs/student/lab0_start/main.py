@@ -36,7 +36,7 @@ templates = Jinja2Templates(directory="templates")
 @app.get("/about")
 async def about():
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 1: message 가 들어 있는 dict 를 return 하세요")
+    return {"message": "이것은 마이 메모 앱의 소개 페이지입니다."}
 
 
 # ---------------------------------------------------------------
@@ -50,7 +50,7 @@ async def about():
 @app.get("/")
 async def read_root(request: Request):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 2: TemplateResponse 로 home.html 을 return 하세요")
+    return templates.TemplateResponse(request, "home.html",{"app_name":"마이 메모 앱"})
 
 
 # ---------------------------------------------------------------
@@ -64,4 +64,4 @@ async def read_root(request: Request):
 @app.get("/hello/{name}")
 async def hello(name: str, age: int | None = None):
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    raise NotImplementedError("STEP 3: greeting 과 age 를 담은 dict 를 return 하세요")
+    return {"greeting": f"안녕하세요, {name}님!", "age": age}
