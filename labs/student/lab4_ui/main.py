@@ -186,7 +186,7 @@ def list_memos(request: Request, user: User = Depends(get_current_user),
                db: Session = Depends(get_db)):
     memos = db.query(Memo).filter(Memo.user_id == user.id).all()
     # ===== TODO: 이 부분을 완성하세요 (위 설명의 순서를 따라가세요) =====
-    return templates.TemplateResponse(request, "memos.html", {"memos": memos})  # TODO: username 추가
+    return templates.TemplateResponse(request, "memos.html", {"memos": memos,"username":user.username})  # TODO: username 추가
 
 
 # ---------------------------------------------------------------
